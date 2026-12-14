@@ -1,0 +1,128 @@
+---
+// Boutons de partage : de simples liens vers les pages de partage des réseaux,
+// sans script tiers ni suivi des lecteurs.
+import Icon from './Icon.astro';
+
+interface Props {
+	title: string;
+	url: string;
+}
+
+const { title, url } = Astro.props;
+const enc = encodeURIComponent;
+
+const targets = [
+	{
+		name: 'bluesky' as const,
+		label: 'Bluesky',
+		href: `https://bsky.app/intent/compose?text=${enc(`${title} ${url}`)}`,
+	},
+	{
+		name: 'x' as const,
+		label: 'X',
+		href: `https://x.com/intent/post?text=${enc(title)}&url=${enc(url)}`,
+	},
+	{
+		name: 'linkedin' as const,
+		label: 'LinkedIn',
+		href: `https://www.linkedin.com/sharing/share-offsite/?url=${enc(url)}`,
+	},
+];
+---
+
+<div class="share">
+	<p class="share-label">Partager cet article</p>
+	<div class="share-buttons">
+		{
+			targets.map((t) => (
+				<a
+					href={t.href}
+					target="_blank"
+					rel="noopener"
+					aria-label={`Partager sur ${t.label}`}
+					data-umami-event="partage"
+					data-umami-event-reseau={t.name}
+				>
+					<Icon name={t.name} size={16} />
+					<span>{t.label}</span>
+				</a>
+			))
+		}
+		<button
+			type="button"
+			class="copy-link"
+			data-url={url}
+			data-umami-event="partage"
+			data-umami-event-reseau="copie-lien"
+		>
+			<span class="when-idle"><Icon name="link" size={16} /> Copier le lien</span>
+			<span class="when-done"><Icon name="check" size={16} /> Lien copié</span>
+		</button>
+	</div>
+</div>
+
+<script>
+	document.querySelectorAll<HTMLButtonElement>('.copy-link').forEach((btn) => {
+		btn.addEventListener('click', async () => {
+			await navigator.clipboard.writeText(btn.dataset.url ?? location.href);
+			btn.classList.add('done');
+			setTimeout(() => btn.classList.remove('done'), 2000);
+		});
+	});
+</script>
+
+<style>
+	.share {
+		margin-top: 3.5rem;
+	}
+	.share-label {
+		margin: 0 0 0.75rem;
+		font-size: 0.7rem;
+		font-weight: 600;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--text-muted);
+	}
+	.share-buttons {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.6rem;
+	}
+	.share-buttons a,
+	.share-buttons button {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.45rem;
+		padding: 0.5rem 0.95rem;
+		border: 1px solid var(--border);
+		border-radius: 999px;
+		background: none;
+		color: var(--text);
+		font: inherit;
+		font-size: 0.9rem;
+		text-decoration: none;
+		cursor: pointer;
+		transition:
+			background-color 0.15s ease,
+			border-color 0.15s ease;
+	}
+	.share-buttons a:hover,
+	.share-buttons button:hover {
+		background: var(--surface);
+	}
+	.share-buttons span {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.45rem;
+	}
+	.when-done {
+		display: none !important;
+	}
+	.copy-link.done .when-idle {
+		display: none !important;
+	}
+	.copy-link.done .when-done {
+		display: inline-flex !important;
+		color: var(--accent);
+	}
+</style>

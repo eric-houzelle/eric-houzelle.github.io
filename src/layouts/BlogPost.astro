@@ -6,6 +6,7 @@ import BaseHead from '../components/BaseHead.astro';
 import Footer from '../components/Footer.astro';
 import FormattedDate from '../components/FormattedDate.astro';
 import Header from '../components/Header.astro';
+import ShareButtons from '../components/ShareButtons.astro';
 import { SITE_AUTHOR } from '../consts';
 
 // pubDate est facultatif pour les pages simples comme « À propos ».
@@ -29,6 +30,9 @@ const isPost = Boolean(pubDate);
 // Sommaire dans la marge : seulement à partir de 3 intertitres (## et ###)
 const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
 const showToc = isPost && tocHeadings.length >= 3;
+
+// Adresse publique de la page, utilisée par les boutons de partage
+const pageUrl = new URL(Astro.url.pathname, Astro.site).href;
 ---
 
 <!doctype html>
@@ -89,6 +93,8 @@ const showToc = isPost && tocHeadings.length >= 3;
 						<slot />
 					</div>
 
+					{isPost && <ShareButtons title={title} url={pageUrl} />}
+
 					{isPost && (
 						<footer class="post-footer">
 							<a href="/blog">
@@ -119,6 +125,36 @@ const showToc = isPost && tocHeadings.length >= 3;
 </html>
 
 <script>
+	// Profondeur de lecture : un événement Umami à 25, 50, 75 et 100 % du texte.
+	// Le 100 % correspond à la fin du texte, avant la section « Références ».
+	type Umami = { track: (event: string, data?: Record<string, string>) => void };
+	const prose = document.querySelector<HTMLElement>('.prose');
+	const isArticle = document.querySelector('.post-meta') !== null;
+	if (prose && isArticle) {
+		const steps = [25, 50, 75, 100];
+		const sent = new Set<number>();
+		const check = () => {
+			const umami = (window as unknown as { umami?: Umami }).umami;
+			if (!umami) return; // script pas encore chargé (ou site local)
+			const top = prose.getBoundingClientRect().top;
+			const refs = prose.querySelector(':scope > hr:last-of-type');
+			const bottom = (refs ?? prose).getBoundingClientRect()[refs ? 'top' : 'bottom'];
+			const height = bottom - top;
+			if (height <= 0) return;
+			const read = Math.min(height, Math.max(0, innerHeight - top));
+			const percent = (read / height) * 100;
+			for (const step of steps) {
+				if (percent >= step && !sent.has(step)) {
+					sent.add(step);
+					umami.track(`lecture-${step}`, { article: location.pathname });
+				}
+			}
+			if (sent.size === steps.length) removeEventListener('scroll', check);
+		};
+		addEventListener('scroll', check, { passive: true });
+		addEventListener('load', () => setTimeout(check, 1500));
+	}
+
 	// Met en évidence, dans le sommaire, la section en cours de lecture
 	const links = [...document.querySelectorAll<HTMLAnchorElement>('.toc a')];
 	if (links.length) {
@@ -204,7 +240,7 @@ const showToc = isPost && tocHeadings.length >= 3;
 		border-radius: var(--radius);
 	}
 	.post-footer {
-		margin-top: 4rem;
+		margin-top: 2.5rem;
 		padding-top: 1.5rem;
 		border-top: 1px solid var(--border);
 	}
