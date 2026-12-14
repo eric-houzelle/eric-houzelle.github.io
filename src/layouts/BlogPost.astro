@@ -1,19 +1,34 @@
 ---
+import type { MarkdownHeading } from 'astro';
 import { Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
 import BaseHead from '../components/BaseHead.astro';
 import Footer from '../components/Footer.astro';
 import FormattedDate from '../components/FormattedDate.astro';
 import Header from '../components/Header.astro';
+import { SITE_AUTHOR } from '../consts';
 
 // pubDate est facultatif pour les pages simples comme « À propos ».
 type Props = Omit<CollectionEntry<'blog'>['data'], 'pubDate'> & {
 	pubDate?: Date;
 	readingTime?: number;
+	headings?: MarkdownHeading[];
 };
 
-const { title, description, pubDate, updatedDate, heroImage, readingTime } = Astro.props;
+const {
+	title,
+	description,
+	pubDate,
+	updatedDate,
+	heroImage,
+	readingTime,
+	headings = [],
+} = Astro.props;
 const isPost = Boolean(pubDate);
+
+// Sommaire dans la marge : seulement à partir de 3 intertitres (## et ###)
+const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
+const showToc = isPost && tocHeadings.length >= 3;
 ---
 
 <!doctype html>
@@ -25,51 +40,111 @@ const isPost = Boolean(pubDate);
 	<body>
 		<Header />
 		<main>
-			<article>
-				<header class="post-header">
+			<div class="post-layout">
+				<article>
+					<header class="post-header">
+						{isPost && (
+							<a class="back" href="/blog">
+								<span aria-hidden="true">←</span> Articles
+							</a>
+						)}
+						<h1>{title}</h1>
+						{description && <p class="dek">{description}</p>}
+					</header>
+
 					{isPost && (
-						<a class="back" href="/blog">
-							<span aria-hidden="true">←</span> Articles
-						</a>
-					)}
-					<h1>{title}</h1>
-					{isPost && (
-						<p class="meta">
-							<FormattedDate date={pubDate!} />
-							{readingTime && <span>{readingTime} min de lecture</span>}
-							{updatedDate && (
-								<span>
-									Mis à jour le <FormattedDate date={updatedDate} />
-								</span>
+						<dl class="post-meta">
+							<div>
+								<dt>Auteur</dt>
+								<dd>{SITE_AUTHOR}</dd>
+							</div>
+							<div>
+								<dt>Publié le</dt>
+								<dd>
+									<FormattedDate date={pubDate!} format="long" />
+								</dd>
+							</div>
+							{readingTime && (
+								<div>
+									<dt>Lecture</dt>
+									<dd>{readingTime} min</dd>
+								</div>
 							)}
-						</p>
+							{updatedDate && (
+								<div>
+									<dt>Mis à jour le</dt>
+									<dd>
+										<FormattedDate date={updatedDate} format="long" />
+									</dd>
+								</div>
+							)}
+						</dl>
 					)}
-				</header>
 
-				{heroImage && (
-					<Image class="hero-image" width={1020} height={510} src={heroImage} alt="" />
+					{heroImage && (
+						<Image class="hero-image" width={1020} height={510} src={heroImage} alt="" />
+					)}
+
+					<div class="prose">
+						<slot />
+					</div>
+
+					{isPost && (
+						<footer class="post-footer">
+							<a href="/blog">
+								<span aria-hidden="true">←</span> Tous les articles
+							</a>
+						</footer>
+					)}
+				</article>
+
+				{showToc && (
+					<aside class="toc" aria-label="Sommaire">
+						<nav>
+							<p class="toc-title">Sommaire</p>
+							<ol>
+								{tocHeadings.map((h) => (
+									<li class={`depth-${h.depth}`}>
+										<a href={`#${h.slug}`}>{h.text}</a>
+									</li>
+								))}
+							</ol>
+						</nav>
+					</aside>
 				)}
-
-				<div class="prose">
-					<slot />
-				</div>
-
-				{isPost && (
-					<footer class="post-footer">
-						<a href="/blog">
-							<span aria-hidden="true">←</span> Tous les articles
-						</a>
-					</footer>
-				)}
-			</article>
+			</div>
 		</main>
 		<Footer />
 	</body>
 </html>
 
+<script>
+	// Met en évidence, dans le sommaire, la section en cours de lecture
+	const links = [...document.querySelectorAll<HTMLAnchorElement>('.toc a')];
+	if (links.length) {
+		const byId = new Map(links.map((a) => [decodeURIComponent(a.hash.slice(1)), a]));
+		const targets = [...byId.keys()]
+			.map((id) => document.getElementById(id))
+			.filter((el): el is HTMLElement => el !== null);
+		const setActive = () => {
+			let current = targets[0];
+			for (const el of targets) {
+				if (el.getBoundingClientRect().top < 120) current = el;
+			}
+			links.forEach((a) => a.removeAttribute('aria-current'));
+			byId.get(current?.id ?? '')?.setAttribute('aria-current', 'true');
+		};
+		addEventListener('scroll', setActive, { passive: true });
+		setActive();
+	}
+</script>
+
 <style>
+	.post-layout {
+		position: relative;
+	}
 	.post-header {
-		margin-bottom: 2.5rem;
+		margin-bottom: 2rem;
 	}
 	.back {
 		display: inline-block;
@@ -85,20 +160,43 @@ const isPost = Boolean(pubDate);
 		font-size: clamp(2.2rem, 6vw, 3.1rem);
 		line-height: 1.08;
 		letter-spacing: -0.025em;
-		margin-bottom: 1rem;
+		margin-bottom: 0.75rem;
 	}
-	.meta {
+	.dek {
+		margin: 0;
+		font-size: 1.3rem;
+		line-height: 1.5;
+		color: var(--text-muted);
+	}
+
+	/* Bande de métadonnées, façon Distill */
+	.post-meta {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0 0.6rem;
-		margin: 0;
+		gap: 0.75rem 3rem;
+		margin: 0 0 2.75rem;
+		padding: 1rem 0;
+		border-top: 1px solid var(--border);
+		border-bottom: 1px solid var(--border);
+	}
+	.post-meta dt {
+		margin-bottom: 0.15rem;
+		font-size: 0.7rem;
+		font-weight: 600;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
 		color: var(--text-muted);
-		font-size: 0.925rem;
 	}
-	.meta > :global(* + *)::before {
-		content: '·';
-		margin-right: 0.6rem;
+	.post-meta dd {
+		margin: 0;
+		font-size: 0.95rem;
 	}
+	@media (max-width: 480px) {
+		.post-meta {
+			gap: 0.75rem 1.5rem;
+		}
+	}
+
 	.hero-image {
 		display: block;
 		width: 100%;
@@ -117,5 +215,61 @@ const isPost = Boolean(pubDate);
 	}
 	.post-footer a:hover {
 		color: var(--accent);
+	}
+
+	/* Sommaire collant dans la marge droite (écrans larges seulement) */
+	.toc {
+		display: none;
+	}
+	@media (min-width: 1260px) {
+		.toc {
+			display: block;
+			position: absolute;
+			top: 0;
+			left: calc(100% + 2.5rem);
+			width: 13rem;
+			height: 100%;
+		}
+		.toc nav {
+			position: sticky;
+			top: 6rem;
+			max-height: calc(100vh - 8rem);
+			overflow-y: auto;
+		}
+	}
+	.toc-title {
+		margin: 0 0 0.75rem;
+		font-size: 0.7rem;
+		font-weight: 600;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--text-muted);
+	}
+	.toc ol {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		border-left: 1px solid var(--border);
+	}
+	.toc li a {
+		display: block;
+		margin-left: -1px;
+		padding: 0.3rem 0 0.3rem 0.9rem;
+		border-left: 2px solid transparent;
+		color: var(--text-muted);
+		font-size: 0.85rem;
+		line-height: 1.4;
+		text-decoration: none;
+	}
+	.toc li.depth-3 a {
+		padding-left: 1.7rem;
+		font-size: 0.8rem;
+	}
+	.toc li a:hover {
+		color: var(--text);
+	}
+	.toc li a[aria-current] {
+		color: var(--accent);
+		border-left-color: var(--accent);
 	}
 </style>

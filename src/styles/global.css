@@ -140,9 +140,12 @@ hr {
    Contenu des articles (Markdown)
    --------------------------------------------------------------- */
 
+/* Texte des articles en serif, pour une lecture longue façon essai */
 .prose {
-	font-size: 1.125rem;
-	line-height: 1.75;
+	font-family: var(--font-serif);
+	font-size: 1.25rem;
+	line-height: 1.7;
+	font-optical-sizing: auto;
 }
 
 .prose > * + * {
@@ -219,7 +222,8 @@ hr {
 .prose table {
 	width: 100%;
 	border-collapse: collapse;
-	font-size: 0.95em;
+	font-family: var(--font-sans);
+	font-size: 0.85em;
 }
 
 .prose th,
@@ -231,6 +235,22 @@ hr {
 
 .prose th {
 	font-weight: 600;
+}
+
+/* Références en bas d'article : « --- » puis « ## Références » puis une liste */
+.prose hr + h2 {
+	font-size: 1.25rem;
+}
+
+.prose hr + h2 + ul {
+	font-family: var(--font-sans);
+	font-size: 0.9rem;
+	line-height: 1.6;
+	color: var(--text-muted);
+}
+
+.prose hr + h2 + ul li + li {
+	margin-top: 0.5em;
 }
 
 /* Code en ligne */
@@ -301,6 +321,6 @@ pre code {
 		padding-top: 2.5rem;
 	}
 	.prose {
-		font-size: 1.0625rem;
+		font-size: 1.15rem;
 	}
 }

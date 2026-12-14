@@ -6,9 +6,10 @@ import Header from '../components/Header.astro';
 import PostList from '../components/PostList.astro';
 import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 
-const latestPosts = (await getCollection('blog'))
-	.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
-	.slice(0, 5);
+const allPosts = (await getCollection('blog')).sort(
+	(a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
+);
+const latestPosts = allPosts.slice(0, 5);
 ---
 
 <!doctype html>
@@ -20,18 +21,20 @@ const latestPosts = (await getCollection('blog'))
 		<Header />
 		<main>
 			<section class="hero">
-				<h1>Bonjour, je suis <em>Eric</em>.</h1>
-				<p class="lead">
-					J’écris ici sur ce que je construis, ce que j’apprends et ce qui m’intéresse.
-				</p>
-				<p class="cta">
-					<a href="/blog">Lire les articles <span aria-hidden="true">→</span></a>
-					<a href="/about" class="secondary">En savoir plus sur moi</a>
+				<h1>
+					Bonjour, je suis <em>Eric</em>. J’écris ici sur ce que je construis, ce que j’apprends et
+					ce qui m’intéresse.
+				</h1>
+				<p class="hero-links">
+					<a href="/about">En savoir plus sur moi <span aria-hidden="true">→</span></a>
 				</p>
 			</section>
 
-			<section>
-				<h2 class="section-label">Derniers articles</h2>
+			<section class="latest">
+				<div class="section-head">
+					<h2>Derniers articles</h2>
+					<a href="/blog">Tous les articles ({allPosts.length}) <span aria-hidden="true">→</span></a>
+				</div>
 				<PostList posts={latestPosts} />
 			</section>
 		</main>
@@ -41,53 +44,56 @@ const latestPosts = (await getCollection('blog'))
 
 <style>
 	.hero {
-		padding: 1.5rem 0 4rem;
+		padding: 1.5rem 0 4.5rem;
 	}
 	h1 {
-		font-size: clamp(2.6rem, 7vw, 3.75rem);
-		line-height: 1.05;
-		letter-spacing: -0.025em;
-		margin-bottom: 1.25rem;
+		font-size: clamp(2.1rem, 5.6vw, 3.3rem);
+		font-weight: 400;
+		line-height: 1.12;
+		letter-spacing: -0.02em;
+		margin-bottom: 1.75rem;
 	}
 	h1 em {
+		font-weight: 500;
 		color: var(--accent);
 	}
-	.lead {
-		max-width: 34rem;
-		margin: 0 0 2rem;
-		font-size: 1.25rem;
-		line-height: 1.6;
-		color: var(--text-muted);
-	}
-	.cta {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.75rem;
+	.hero-links {
 		margin: 0;
 	}
-	.cta a {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.4rem;
-		padding: 0.65rem 1.1rem;
-		border-radius: 999px;
-		background: var(--text);
-		color: var(--bg);
-		font-size: 0.95rem;
+	.hero-links a {
+		color: var(--text-muted);
+		font-size: 1rem;
+		text-decoration: none;
+	}
+	.hero-links a:hover {
+		color: var(--accent);
+	}
+
+	/* En-tête de section façon Eugene Yan : titre à gauche, lien à droite, filet épais */
+	.section-head {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 1rem;
+		padding-bottom: 0.6rem;
+		border-bottom: 1.5px solid var(--text);
+	}
+	.section-head h2 {
+		margin: 0;
+		font-size: 1.6rem;
+		font-weight: 600;
+	}
+	.section-head a {
+		color: var(--text);
+		font-size: 0.9rem;
 		font-weight: 500;
 		text-decoration: none;
-		transition: opacity 0.15s ease;
+		white-space: nowrap;
 	}
-	.cta a:hover {
-		opacity: 0.85;
+	.section-head a:hover {
+		color: var(--accent);
 	}
-	.cta a.secondary {
-		background: transparent;
-		color: var(--text);
-		box-shadow: inset 0 0 0 1px var(--border);
-	}
-	.cta a.secondary:hover {
-		opacity: 1;
-		background: var(--surface);
+	.latest :global(.post-list) {
+		border-top: none;
 	}
 </style>
