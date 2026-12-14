@@ -1,63 +1,51 @@
-# Astro Starter Kit: Blog
+# Blog d'Eric Houzelle
+
+Blog personnel construit avec [Astro](https://astro.build), publié sur GitHub Pages :
+https://eric-houzelle.github.io/
+
+## Écrire un article
+
+Ajouter un fichier Markdown (`.md`) ou MDX (`.mdx`) dans `src/content/blog/` :
+
+```markdown
+---
+title: "Titre de l'article"
+description: 'Une phrase de résumé.'
+pubDate: '2026-12-14'
+# updatedDate: '2026-12-20'        # facultatif
+# heroImage: '../../assets/image.jpg'  # facultatif
+---
+
+Le contenu de l'article…
+```
+
+Le nom du fichier donne l'URL : `mon-article.md` → `/blog/mon-article/`.
+
+## Développement local
+
+Il faut Node 24 (voir `.nvmrc`) :
 
 ```sh
-npm create astro@latest -- --template blog
+nvm use
+npm install
+npm run dev       # http://localhost:4321
+npm run build     # génère le site dans dist/
+npm run preview   # sert dist/ en local
 ```
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+## Publication
 
-Features:
+Chaque push sur `main` lance le workflow `.github/workflows/deploy.yml`, qui construit le site et
+le déploie sur GitHub Pages. On peut aussi le relancer à la main depuis l'onglet **Actions**.
 
-- ✅ Minimal styling (make it your own!)
-- ✅ 100/100 Lighthouse performance
-- ✅ SEO-friendly with canonical URLs and Open Graph data
-- ✅ Sitemap support
-- ✅ RSS Feed support
-- ✅ Markdown & MDX support
+## Structure
 
-## 🚀 Project Structure
-
-Inside of your Astro project, you'll see the following folders and files:
-
-```text
-├── public/
-├── src/
-│   ├── assets/
-│   ├── components/
-│   ├── content/
-│   ├── layouts/
-│   └── pages/
-├── astro.config.mjs
-├── README.md
-├── package.json
-└── tsconfig.json
-```
-
-Astro looks for `.astro` or `.md` files in the `src/pages/` directory. Each page is exposed as a route based on its file name.
-
-There's nothing special about `src/components/`, but that's where we like to put any Astro/React/Vue/Svelte/Preact components.
-
-The `src/content/` directory contains "collections" of related Markdown and MDX documents. Use `getCollection()` to retrieve posts from `src/content/blog/`, and type-check your frontmatter using an optional schema. See [Astro's Content Collections docs](https://docs.astro.build/en/guides/content-collections/) to learn more.
-
-Any static assets, like images, can be placed in the `public/` directory.
-
-## 🧞 Commands
-
-All commands are run from the root of the project, from a terminal:
-
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
-
-## 👀 Want to learn more?
-
-Check out [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
-
-## Credit
-
-This theme is based off of the lovely [Bear Blog](https://github.com/HermanMartinus/bearblog/).
+| Fichier                      | Rôle                                         |
+| :--------------------------- | :------------------------------------------- |
+| `src/consts.ts`              | Titre, description, auteur, lien GitHub      |
+| `src/content/blog/`          | Les articles                                 |
+| `src/pages/index.astro`      | Page d'accueil                               |
+| `src/pages/about.astro`      | Page « À propos »                            |
+| `src/components/`            | En-tête, pied de page, etc.                  |
+| `src/styles/global.css`      | Styles globaux                               |
+| `astro.config.mjs`           | Configuration Astro (URL du site, plugins)   |
