@@ -1,12 +1,62 @@
 ---
+import Icon from '../components/Icon.astro';
+import { GITHUB_URL, LINKEDIN_URL } from '../consts';
 import Layout from '../layouts/BlogPost.astro';
-import { GITHUB_URL } from '../consts';
 ---
 
-<Layout title="À propos" description="Quelques mots sur moi.">
-	<p>Je suis Eric Houzelle.</p>
-
+<Layout
+	title="À propos"
+	description="Ingénieur en IA générative, ancien CTO et entrepreneur dans la tech."
+>
 	<p>
-		Tu peux retrouver mes projets sur <a href={GITHUB_URL}>GitHub</a>.
+		Je suis Eric Houzelle. Ce blog est l’endroit où je partage ce que j’apprends et ce que j’en
+		pense. Les opinions exprimées ici n’engagent que moi.
 	</p>
+
+	<h2>Me retrouver</h2>
+	<ul class="contact">
+		<li>
+			<a href={GITHUB_URL} target="_blank" rel="noopener">
+				<Icon name="github" size={18} /> GitHub
+			</a>
+		</li>
+		{
+			LINKEDIN_URL && (
+				<li>
+					<a href={LINKEDIN_URL} target="_blank" rel="noopener">
+						<Icon name="linkedin" size={18} /> LinkedIn
+					</a>
+				</li>
+			)
+		}
+	</ul>
 </Layout>
+
+<style>
+	.contact {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.75rem;
+		padding: 0;
+		list-style: none;
+		font-family: var(--font-sans);
+		font-size: 1rem;
+	}
+	.contact li + li {
+		margin-top: 0;
+	}
+	.contact a {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5rem;
+		padding: 0.55rem 1rem;
+		border: 1px solid var(--border);
+		border-radius: 999px;
+		color: var(--text);
+		text-decoration: none;
+		transition: background-color 0.15s ease;
+	}
+	.contact a:hover {
+		background: var(--surface);
+	}
+</style>

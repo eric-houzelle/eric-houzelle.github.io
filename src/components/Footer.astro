@@ -1,5 +1,5 @@
 ---
-import { GITHUB_URL, SITE_AUTHOR } from '../consts';
+import { GITHUB_URL, LINKEDIN_URL, SITE_AUTHOR } from '../consts';
 import Icon from './Icon.astro';
 
 const year = new Date().getFullYear();
@@ -11,6 +11,13 @@ const year = new Date().getFullYear();
 		<nav aria-label="Liens">
 			<a href="/rss.xml"><Icon name="rss" size={16} /> RSS</a>
 			<a href={GITHUB_URL} target="_blank" rel="noopener"><Icon name="github" size={16} /> GitHub</a>
+			{
+				LINKEDIN_URL && (
+					<a href={LINKEDIN_URL} target="_blank" rel="noopener">
+						<Icon name="linkedin" size={16} /> LinkedIn
+					</a>
+				)
+			}
 		</nav>
 	</div>
 </footer>
