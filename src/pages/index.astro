@@ -20,15 +20,7 @@ const latestPosts = allPosts.slice(0, 5);
 	<body>
 		<Header />
 		<main>
-			<section class="hero">
-				<h1>
-					Bonjour, je suis <em>Eric</em>. J’écris ici sur ce que je construis, ce que j’apprends et
-					ce qui m’intéresse.
-				</h1>
-				<p class="hero-links">
-					<a href="/about">En savoir plus sur moi <span aria-hidden="true">→</span></a>
-				</p>
-			</section>
+			<h1 class="sr-only">{SITE_TITLE}</h1>
 
 			<section class="latest">
 				<div class="section-head">
@@ -43,32 +35,6 @@ const latestPosts = allPosts.slice(0, 5);
 </html>
 
 <style>
-	.hero {
-		padding: 1.5rem 0 4.5rem;
-	}
-	h1 {
-		font-size: clamp(2.1rem, 5.6vw, 3.3rem);
-		font-weight: 400;
-		line-height: 1.12;
-		letter-spacing: -0.02em;
-		margin-bottom: 1.75rem;
-	}
-	h1 em {
-		font-weight: 500;
-		color: var(--accent);
-	}
-	.hero-links {
-		margin: 0;
-	}
-	.hero-links a {
-		color: var(--text-muted);
-		font-size: 1rem;
-		text-decoration: none;
-	}
-	.hero-links a:hover {
-		color: var(--accent);
-	}
-
 	/* En-tête de section façon Eugene Yan : titre à gauche, lien à droite, filet épais */
 	.section-head {
 		display: flex;
