@@ -2,8 +2,8 @@
 import { getCollection } from 'astro:content';
 import BaseHead from '../components/BaseHead.astro';
 import Footer from '../components/Footer.astro';
-import FormattedDate from '../components/FormattedDate.astro';
 import Header from '../components/Header.astro';
+import PostList from '../components/PostList.astro';
 import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 
 const latestPosts = (await getCollection('blog'))
@@ -15,43 +15,79 @@ const latestPosts = (await getCollection('blog'))
 <html lang="fr">
 	<head>
 		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
-		<style>
-			.posts {
-				list-style: none;
-				padding: 0;
-			}
-			.posts li {
-				display: flex;
-				gap: 1em;
-				align-items: baseline;
-				margin-bottom: 0.5em;
-			}
-			.posts time {
-				flex-shrink: 0;
-				color: rgb(var(--gray));
-			}
-		</style>
 	</head>
 	<body>
 		<Header />
 		<main>
-			<h1>Bonjour 👋</h1>
-			<p>
-				Je suis Eric Houzelle. J'écris ici sur ce que je construis, ce que j'apprends et ce qui
-				m'intéresse.
-			</p>
+			<section class="hero">
+				<h1>Bonjour, je suis <em>Eric</em>.</h1>
+				<p class="lead">
+					J’écris ici sur ce que je construis, ce que j’apprends et ce qui m’intéresse.
+				</p>
+				<p class="cta">
+					<a href="/blog">Lire les articles <span aria-hidden="true">→</span></a>
+					<a href="/about" class="secondary">En savoir plus sur moi</a>
+				</p>
+			</section>
 
-			<h2>Derniers articles</h2>
-			<ul class="posts">
-				{latestPosts.map((post) => (
-					<li>
-						<FormattedDate date={post.data.pubDate} />
-						<a href={`/blog/${post.id}/`}>{post.data.title}</a>
-					</li>
-				))}
-			</ul>
-			<p><a href="/blog">Tous les articles →</a></p>
+			<section>
+				<h2 class="section-label">Derniers articles</h2>
+				<PostList posts={latestPosts} />
+			</section>
 		</main>
 		<Footer />
 	</body>
 </html>
+
+<style>
+	.hero {
+		padding: 1.5rem 0 4rem;
+	}
+	h1 {
+		font-size: clamp(2.6rem, 7vw, 3.75rem);
+		line-height: 1.05;
+		letter-spacing: -0.025em;
+		margin-bottom: 1.25rem;
+	}
+	h1 em {
+		color: var(--accent);
+	}
+	.lead {
+		max-width: 34rem;
+		margin: 0 0 2rem;
+		font-size: 1.25rem;
+		line-height: 1.6;
+		color: var(--text-muted);
+	}
+	.cta {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.75rem;
+		margin: 0;
+	}
+	.cta a {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.4rem;
+		padding: 0.65rem 1.1rem;
+		border-radius: 999px;
+		background: var(--text);
+		color: var(--bg);
+		font-size: 0.95rem;
+		font-weight: 500;
+		text-decoration: none;
+		transition: opacity 0.15s ease;
+	}
+	.cta a:hover {
+		opacity: 0.85;
+	}
+	.cta a.secondary {
+		background: transparent;
+		color: var(--text);
+		box-shadow: inset 0 0 0 1px var(--border);
+	}
+	.cta a.secondary:hover {
+		opacity: 1;
+		background: var(--surface);
+	}
+</style>

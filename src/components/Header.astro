@@ -1,69 +1,114 @@
 ---
 import { GITHUB_URL, SITE_TITLE } from '../consts';
 import HeaderLink from './HeaderLink.astro';
+import Icon from './Icon.astro';
 ---
 
-<header>
-	<nav>
-		<h2>
-			<a href="/">{SITE_TITLE}</a>
-		</h2>
-		<div class="internal-links">
-			<HeaderLink href="/">Accueil</HeaderLink>
-			<HeaderLink href="/blog">Blog</HeaderLink>
+<header class="site-header">
+	<div class="wrap">
+		<a class="brand" href="/">{SITE_TITLE}</a>
+		<nav aria-label="Navigation principale">
+			<HeaderLink href="/blog">Articles</HeaderLink>
 			<HeaderLink href="/about">À propos</HeaderLink>
-		</div>
-		<div class="social-links">
-			<a href={GITHUB_URL} target="_blank" rel="noopener">
+			<a class="icon-btn" href={GITHUB_URL} target="_blank" rel="noopener">
 				<span class="sr-only">Mon profil GitHub</span>
-				<svg viewBox="0 0 16 16" aria-hidden="true" width="32" height="32">
-					<path
-						fill="currentColor"
-						d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.012 8.012 0 0 0 16 8c0-4.42-3.58-8-8-8z"
-					></path>
-				</svg>
+				<Icon name="github" size={19} />
 			</a>
-		</div>
-	</nav>
+			<button class="icon-btn theme-toggle" type="button" aria-label="Basculer le thème clair ou sombre">
+				<span class="icon-sun"><Icon name="sun" /></span>
+				<span class="icon-moon"><Icon name="moon" /></span>
+			</button>
+		</nav>
+	</div>
 </header>
-<style>
-	header {
-		margin: 0;
-		padding: 0 1em;
-		background: white;
-		box-shadow: 0 2px 8px rgba(var(--black), 5%);
-	}
-	h2 {
-		margin: 0;
-		font-size: 1em;
-	}
 
-	h2 a,
-	h2 a.active {
+<script>
+	const toggle = document.querySelector<HTMLButtonElement>('.theme-toggle');
+	toggle?.addEventListener('click', () => {
+		const root = document.documentElement;
+		const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+		root.dataset.theme = next;
+		localStorage.setItem('theme', next);
+	});
+</script>
+
+<style>
+	.site-header {
+		position: sticky;
+		top: 0;
+		z-index: 10;
+		background: color-mix(in srgb, var(--bg) 85%, transparent);
+		backdrop-filter: saturate(1.4) blur(10px);
+		-webkit-backdrop-filter: saturate(1.4) blur(10px);
+		border-bottom: 1px solid var(--border);
+	}
+	.wrap {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1rem;
+		height: 4rem;
+	}
+	.brand {
+		font-family: var(--font-serif);
+		font-size: 1.3rem;
+		font-weight: 600;
+		letter-spacing: -0.01em;
+		color: var(--text);
 		text-decoration: none;
+		white-space: nowrap;
 	}
 	nav {
 		display: flex;
 		align-items: center;
-		justify-content: space-between;
+		gap: 0.25rem;
 	}
-	nav a {
-		padding: 1em 0.5em;
-		color: var(--black);
-		border-bottom: 4px solid transparent;
-		text-decoration: none;
+	.icon-btn {
+		display: inline-grid;
+		place-items: center;
+		width: 2.25rem;
+		height: 2.25rem;
+		padding: 0;
+		border: none;
+		border-radius: 8px;
+		background: none;
+		color: var(--text-muted);
+		cursor: pointer;
+		transition:
+			color 0.15s ease,
+			background-color 0.15s ease;
 	}
-	nav a.active {
-		text-decoration: none;
-		border-bottom-color: var(--accent);
+	.icon-btn:hover {
+		color: var(--text);
+		background: var(--surface);
 	}
-	.social-links,
-	.social-links a {
-		display: flex;
+	.icon-moon {
+		display: none;
 	}
-	@media (max-width: 720px) {
-		.social-links {
-			display: none;
+	:global([data-theme='dark']) .icon-sun {
+		display: none;
+	}
+	:global([data-theme='dark']) .icon-moon {
+		display: contents;
+	}
+	.icon-sun {
+		display: contents;
+	}
+	@media (max-width: 480px) {
+		.wrap {
+			padding: 0 1rem;
+		}
+		.brand {
+			font-size: 1.15rem;
+		}
+		nav {
+			gap: 0;
+		}
+		nav :global(a:not(.icon-btn)) {
+			padding: 0.4rem 0.5rem;
+		}
+		.icon-btn {
+			width: 2rem;
 		}
 	}
 </style>
