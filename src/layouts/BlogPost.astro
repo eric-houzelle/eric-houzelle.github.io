@@ -14,6 +14,8 @@ type Props = Omit<CollectionEntry<'blog'>['data'], 'pubDate'> & {
 	pubDate?: Date;
 	readingTime?: number;
 	headings?: MarkdownHeading[];
+	/** Chemin de l'image d'aperçu générée pour l'article */
+	ogImage?: string;
 };
 
 const {
@@ -24,6 +26,7 @@ const {
 	heroImage,
 	readingTime,
 	headings = [],
+	ogImage,
 } = Astro.props;
 const isPost = Boolean(pubDate);
 
@@ -38,7 +41,7 @@ const pageUrl = new URL(Astro.url.pathname, Astro.site).href;
 <!doctype html>
 <html lang="fr">
 	<head>
-		<BaseHead title={title} description={description} image={heroImage} />
+		<BaseHead title={title} description={description} ogImage={ogImage} publishedTime={pubDate} />
 	</head>
 
 	<body>

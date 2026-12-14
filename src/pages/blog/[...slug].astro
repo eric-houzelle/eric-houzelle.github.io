@@ -1,6 +1,7 @@
 ---
 import { type CollectionEntry, getCollection, render } from 'astro:content';
 import BlogPost from '../../layouts/BlogPost.astro';
+import { readingTime } from '../../lib/reading-time';
 
 export async function getStaticPaths() {
 	const posts = await getCollection('blog');
@@ -14,11 +15,13 @@ type Props = CollectionEntry<'blog'>;
 const post = Astro.props;
 const { Content, headings } = await render(post);
 
-// Temps de lecture estimé à 220 mots par minute
-const words = post.body?.split(/\s+/).filter(Boolean).length ?? 0;
-const readingTime = Math.max(1, Math.round(words / 220));
 ---
 
-<BlogPost {...post.data} readingTime={readingTime} headings={headings}>
+<BlogPost
+	{...post.data}
+	readingTime={readingTime(post.body)}
+	headings={headings}
+	ogImage={`/og/${post.id}.png`}
+>
 	<Content />
 </BlogPost>
